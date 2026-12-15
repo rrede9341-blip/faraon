@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "Justice-Safe-2.1.0-reviewed-source.zip"
+      - "Justice-Safe-2.1.0-fixed-source.zip"
       - ".github/workflows/build-justice.yml"
 
 permissions:
@@ -26,24 +26,10 @@ jobs:
 
       - name: Extract Justice source
         run: |
-          unzip -q Justice-Safe-2.1.0-reviewed-source.zip -d source
+          unzip -q Justice-Safe-2.1.0-fixed-source.zip -d source
           test -f source/Justice-Safe-2.1.0/build.gradle
           test -f source/Justice-Safe-2.1.0/gradlew
           chmod +x source/Justice-Safe-2.1.0/gradlew
-
-      - name: Fix malformed API token header
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("source/Justice-Safe-2.1.0/src/main/java/moscow/rockstar/utility/sounds/LyricsFetcher.java")
-          source = p.read_text()
-          broken = '.header("Authorization", "Bearer " + API_TOKEN")'
-          fixed = '.header("Authorization", "Bearer " + API_TOKEN)'
-          count = source.count(broken)
-          if count != 2:
-              raise SystemExit(f"Expected 2 malformed headers, found {count}; refusing an uncertain edit.")
-          p.write_text(source.replace(broken, fixed))
-          print("Corrected both malformed Authorization header expressions.")
 
       - name: Build JAR
         working-directory: source/Justice-Safe-2.1.0
