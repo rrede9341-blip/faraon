@@ -31,6 +31,21 @@ jobs:
           test -f source/Justice-Safe-2.1.0/gradlew
           chmod +x source/Justice-Safe-2.1.0/gradlew
 
+      - name: Fix malformed LyricsFetcher authorization headers
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/Justice-Safe-2.1.0/src/main/java/moscow/rockstar/utility/sounds/LyricsFetcher.java")
+          s = p.read_text()
+          broken = '.header("Authorization", "Bearer " + API_TOKEN")'
+          fixed = '.header("Authorization", "Bearer " + API_TOKEN)'
+          count = s.count(broken)
+          if count != 2:
+              raise SystemExit(f"Expected 2 malformed headers, found {count}; refusing an uncertain edit.")
+          p.write_text(s.replace(broken, fixed))
+          print("Fixed both malformed authorization headers.")
+          PY
+
       - name: Build JAR
         working-directory: source/Justice-Safe-2.1.0
         run: ./gradlew --no-daemon clean build
