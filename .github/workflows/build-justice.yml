@@ -46,6 +46,12 @@ jobs:
           print("Fixed both malformed authorization headers.")
           PY
 
+      - name: Inspect Interface source and language flag references
+        run: |
+          sed -n '1,180p' source/Justice-Safe-2.1.0/src/main/java/moscow/rockstar/systems/modules/modules/visuals/Interface.java
+          echo '--- languageAutoDetected references ---'
+          grep -R -n -C 2 'languageAutoDetected' source/Justice-Safe-2.1.0/src/main/java || true
+
       - name: Build JAR
         working-directory: source/Justice-Safe-2.1.0
         run: ./gradlew --no-daemon clean build
