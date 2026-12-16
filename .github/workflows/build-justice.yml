@@ -46,11 +46,20 @@ jobs:
           print("Fixed both malformed authorization headers.")
           PY
 
-      - name: Inspect Interface source and language flag references
+      - name: Fix missing Interface language flag
         run: |
-          sed -n '1,180p' source/Justice-Safe-2.1.0/src/main/java/moscow/rockstar/systems/modules/modules/visuals/Interface.java
-          echo '--- languageAutoDetected references ---'
-          grep -R -n -C 2 'languageAutoDetected' source/Justice-Safe-2.1.0/src/main/java || true
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/Justice-Safe-2.1.0/src/main/java/moscow/rockstar/systems/modules/modules/visuals/Interface.java")
+          s = p.read_text()
+          if "private boolean languageAutoDetected" not in s:
+              anchor = "   private int lastLang = 0;\n"
+              if s.count(anchor) != 1:
+                  raise SystemExit("Could not uniquely locate Interface.lastLang field; refusing uncertain patch.")
+              s = s.replace(anchor, anchor + "   private boolean languageAutoDetected = false;\n")
+              p.write_text(s)
+          print("Interface languageAutoDetected field is present.")
+          PY
 
       - name: Build JAR
         working-directory: source/Justice-Safe-2.1.0
