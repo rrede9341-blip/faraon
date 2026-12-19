@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "sandesp",
+  "version": "${version}",
+  "name": "SandESP",
+  "description": "Highlights nearby sand blocks and draws tracers to them.",
+  "authors": ["SandESP contributors"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.sandesp.SandEspClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "=1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
