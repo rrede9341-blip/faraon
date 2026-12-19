@@ -1,0 +1,1 @@
+This file triggers the SandESP GitHub Actions build after adding the workflow.
